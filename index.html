@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0F2E1F">
+<meta name="description" content="SIMAK — Sistem Informasi Manajemen Keuangan">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SIMAK">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://script.google.com">
+<script src="js/config.js"></script>
+<script>try{var u=(window.APP_CONFIG||{}).GAS_URL;if(u&&!/TEMPEL|XXXX/.test(u))fetch(u+"?action=ping",{cache:"no-store"}).catch(function(){});}catch(e){}</script>
+<title>SIMAK</title>
+<script>
+/* Tema diterapkan sebelum render pertama (tanpa kedipan). Ikon disembunyikan sampai font siap. */
+(function(){try{var t=localStorage.getItem('simak_theme');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';document.documentElement.setAttribute('data-theme',t||'light');}catch(e){}
+document.documentElement.classList.add('no-icons');
+window.addEventListener('load',function(){if(document.fonts&&document.fonts.load){document.fonts.load('20px "Material Symbols Outlined"','home').then(function(){document.documentElement.classList.remove('no-icons')}).catch(function(){});}else{document.documentElement.classList.remove('no-icons')}});})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=account_balance,account_balance_wallet,add,add_circle,add_photo_alternate,add_to_home_screen,archive,arrow_downward,arrow_forward,arrow_upward,bar_chart,check,check_circle,chevron_left,chevron_right,close,content_copy,dark_mode,dashboard,database,delete,description,download,edit,edit_note,error,event_note,filter_alt,format_align_center,format_align_justify,format_align_left,format_align_right,format_bold,format_clear,format_color_fill,format_color_text,format_indent_decrease,format_indent_increase,format_italic,format_list_bulleted,format_list_numbered,format_underlined,group,history,home,horizontal_rule,info,inventory_2,key,light_mode,lightbulb,link,link_off,lock,logout,more_horiz,north_east,palette,payments,person,picture_as_pdf,power_settings_new,receipt_long,restore,savings,schedule,search,settings,share,shield,south_west,sync,table_chart,task_alt,trending_down,trending_up,unarchive,verified,verified_user,visibility,warning&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+<link rel="stylesheet" href="css/style.css">
+<script>
+/* Tema warna tersimpan per perangkat: diterapkan sebelum render pertama (tanpa kedipan) */
+(function(){try{var c=localStorage.getItem('simak_color_css');if(c){var s=document.createElement('style');s.id='themeVars';s.textContent=c;document.head.appendChild(s);}}catch(e){}})();
+</script>
+</head>
+<body>
+
+<!-- SPLASH (tampil seketika sampai data siap) -->
+<div id="splash" class="splash" role="status" aria-label="Memuat aplikasi">
+  <div class="box"><div class="ring"></div><b>SIMAK</b></div>
+</div>
+
+<!-- LOGIN ADMIN -->
+<section id="loginView" class="login" hidden>
+  <div class="card login-card">
+    <div class="brand-row">
+      <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V9m6 9V5m6 13v-7m4 7H2"/></svg></div>
+      <div><b>SIMAK</b><small>Sistem Informasi Manajemen Keuangan</small></div>
+    </div>
+    <h1>Masuk Admin / Bendahara</h1>
+    <p class="muted sm" style="margin-bottom:14.4px">Gunakan email admin yang terdaftar dan PIN Anda.</p>
+    <form id="loginForm" data-form="login" novalidate>
+      <div class="field"><label for="lgEmail">Email admin</label>
+        <input id="lgEmail" class="input" type="email" autocomplete="username" inputmode="email" required>
+        <div class="err" id="lgEmailErr" role="alert"></div></div>
+      <div class="field"><label for="lgPin">PIN</label>
+        <input id="lgPin" class="input" type="password" autocomplete="current-password" required>
+        <div class="err" id="lgPinErr" role="alert"></div></div>
+      <div class="err" id="lgErr" role="alert" style="margin-bottom:8px"></div>
+      <button class="btn btn-primary btn-block" type="submit" id="lgBtn">Masuk</button>
+    </form>
+    <p class="hint" style="margin-top:13px">Anggota/panitia? Buka <b>tautan laporan</b> yang dibagikan bendahara — tanpa login.</p>
+  </div>
+</section>
+
+<!-- SETUP BELUM DILAKUKAN -->
+<section id="setupView" class="login" hidden>
+  <div class="card login-card">
+    <h1 style="margin-top:0">Aplikasi belum di-setup</h1>
+    <p class="muted" style="margin-top:6.4px">Buka editor Apps Script, pilih fungsi <b>setupAppEnvironment</b>, lalu klik ▶ Run. Setelah selesai, muat ulang halaman ini.</p>
+  </div>
+</section>
+
+<!-- APLIKASI DITUTUP -->
+<section id="closedView" class="login" hidden>
+  <div class="card login-card closed-card"><span class="mi" aria-hidden="true">power_settings_new</span>
+    <h1 style="margin:0">Aplikasi ditutup</h1>
+    <p class="muted sm">Anda tetap masuk. Peramban tidak mengizinkan situs menutup tab sendiri, jadi tutup tab ini atau geser aplikasi keluar dari daftar aplikasi.</p>
+    <button class="btn btn-primary btn-block" data-act="reopenApp">Buka Kembali</button></div>
+</section>
+
+<!-- APLIKASI ADMIN -->
+<div id="appView" hidden>
+  <aside id="sidebar" class="sidebar" aria-label="Menu utama">
+    <div class="sb-scroll">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V9m6 9V5m6 13v-7m4 7H2"/></svg></div>
+        <div class="brand-t"><b>SIMAK</b><small>Sistem Manajemen Keuangan</small></div>
+      </div>
+      <p class="nav-lbl">Menu</p><hr class="nav-sep">
+      <nav class="nav" aria-label="Menu">
+        <button data-act="nav" data-page="dashboard" title="Dashboard" aria-label="Dashboard"><span class="mi" aria-hidden="true">dashboard</span><span class="lbl">Dashboard</span></button>
+        <button data-act="nav" data-page="kegiatan" title="Kegiatan" aria-label="Kegiatan"><span class="mi" aria-hidden="true">event_note</span><span class="lbl">Kegiatan</span></button>
+        <button data-act="nav" data-page="tabungan" title="Tabungan" aria-label="Tabungan"><span class="mi" aria-hidden="true">account_balance_wallet</span><span class="lbl">Tabungan</span></button>
+        <button data-act="nav" data-page="anggota" title="Anggota" aria-label="Anggota"><span class="mi" aria-hidden="true">group</span><span class="lbl">Anggota</span></button>
+        <button data-act="nav" data-page="laporan" title="Laporan" aria-label="Laporan"><span class="mi" aria-hidden="true">bar_chart</span><span class="lbl">Laporan</span></button>
+      </nav>
+      <p class="nav-lbl">Lainnya</p><hr class="nav-sep">
+      <nav class="nav" aria-label="Menu lainnya">
+        <button data-act="nav" data-page="arsip" title="Arsip" aria-label="Arsip"><span class="mi" aria-hidden="true">inventory_2</span><span class="lbl">Arsip</span></button>
+        <button data-act="nav" data-page="pengaturan" title="Pengaturan" aria-label="Pengaturan"><span class="mi" aria-hidden="true">settings</span><span class="lbl">Pengaturan</span></button>
+      </nav>
+    </div>
+    <button class="sb-toggle" id="sbToggle" data-act="sbMin" aria-expanded="true" aria-label="Ciutkan menu samping" title="Ciutkan menu"><span class="mi" aria-hidden="true">chevron_left</span></button>
+    <div class="usercard">
+      <div class="who">
+        <div class="avatar" id="meAvatar">AD</div>
+        <div class="uc-t" style="min-width:0"><p class="nm" id="meNama">Admin</p><p class="rl" id="meRole">Admin</p><p class="em" id="meEmail"></p></div>
+      </div>
+      <div class="foot">
+        <button class="sbbtn" data-act="theme" title="Ganti tema" aria-label="Ganti tema"><span class="mi s" aria-hidden="true" id="themeIco">dark_mode</span><span class="lbl" id="themeTxt">Mode Gelap</span></button>
+        <button class="sbbtn" data-act="logout" aria-label="Keluar" title="Keluar"><span class="mi s" aria-hidden="true">logout</span><span class="lbl">Keluar</span></button>
+      </div>
+      <div class="foot"><button class="sbbtn" data-act="closeApp" aria-label="Tutup aplikasi" title="Tutup aplikasi"><span class="mi s" aria-hidden="true">power_settings_new</span><span class="lbl">Tutup Aplikasi</span></button></div>
+    </div>
+  </aside>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="search" role="search">
+        <span class="mi" aria-hidden="true">search</span>
+        <input id="gSearch" class="input" type="search" placeholder="Cari transaksi, kegiatan, anggota…" aria-label="Pencarian global" autocomplete="off" aria-controls="gResults">
+        <div id="gResults" class="gres card" hidden></div>
+      </div>
+      <span id="syncBadge" class="syncbadge" role="status"><span class="mi s" aria-hidden="true">sync</span><span id="syncTxt">Menyinkronkan…</span></span>
+      <button class="btn btn-primary" data-act="addTrx" aria-label="Tambah transaksi"><span class="mi" aria-hidden="true">add</span><span class="topbtn-label">Tambah Transaksi</span></button>
+    </header>
+
+    <main id="main">
+      <section id="page-dashboard" class="page" aria-label="Dashboard"></section>
+      <section id="page-kegiatan" class="page" aria-label="Kegiatan"></section>
+      <section id="page-tabungan" class="page" aria-label="Tabungan"></section>
+      <section id="page-anggota" class="page" aria-label="Anggota"></section>
+      <section id="page-laporan" class="page" aria-label="Laporan"></section>
+      <section id="page-arsip" class="page" aria-label="Arsip"></section>
+      <section id="page-pengaturan" class="page" aria-label="Pengaturan"></section>
+    </main>
+  </div>
+  <nav id="bottomNav" class="bnav" aria-label="Navigasi utama">
+    <button data-act="nav" data-page="dashboard" aria-label="Dashboard"><span class="mi" aria-hidden="true">dashboard</span><span>Dashboard</span></button>
+    <button data-act="nav" data-page="kegiatan" aria-label="Kegiatan"><span class="mi" aria-hidden="true">event_note</span><span>Kegiatan</span></button>
+    <button data-act="nav" data-page="tabungan" aria-label="Tabungan"><span class="mi" aria-hidden="true">account_balance_wallet</span><span>Tabungan</span></button>
+    <button data-act="nav" data-page="anggota" aria-label="Anggota"><span class="mi" aria-hidden="true">group</span><span>Anggota</span></button>
+    <button data-act="nav" data-page="laporan" aria-label="Laporan"><span class="mi" aria-hidden="true">bar_chart</span><span>Laporan</span></button>
+    <button data-act="moreMenu" data-more="1" aria-label="Menu lainnya: Arsip, Pengaturan, tema, keluar" aria-haspopup="dialog"><span class="mi" aria-hidden="true">more_horiz</span><span>Lainnya</span></button>
+  </nav>
+</div>
+
+<!-- LAPORAN LENGKAP: pratinjau, cetak, PDF -->
+<div id="reportView" class="rpt" hidden role="dialog" aria-modal="true" aria-labelledby="rptTitle">
+  <div class="rpt-bar">
+    <button class="btn btn-sm btn-line" id="rptBack" data-act="rptClose"><span class="mi" aria-hidden="true" id="rptClose">chevron_left</span><span id="rptCloseTxt">Kembali</span></button>
+    <button class="btn btn-sm btn-line" id="rptSummary" data-act="rptSummary" hidden><span class="mi" aria-hidden="true">dashboard</span><span>Ringkasan &amp; Jurnal</span></button>
+    <div class="rpt-title"><b id="rptTitle">Laporan</b><small id="rptSub"></small></div>
+    <div class="rpt-tools">
+      <label class="rpt-paper"><span class="sr-only">Ukuran kertas</span><select id="rptPaper" class="select" aria-label="Ukuran kertas"><option value="A4">A4 Portrait</option><option value="F4">F4 Portrait</option></select></label>
+      <label class="rpt-per"><span>Nota/hal.</span><select id="rptPer" class="select" aria-label="Jumlah nota per halaman"><option value="4">4</option><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12">12</option><option value="15">15</option><option value="20">20</option></select></label>
+      <span class="rpt-info" id="rptInfo" role="status"></span>
+      <button class="btn btn-sm btn-line" id="rptShare" data-act="rptShare"><span class="mi" aria-hidden="true">share</span><span class="rpt-lbl">Tautan</span></button>
+      <button class="btn btn-sm btn-line" data-act="rptPrint"><span class="mi" aria-hidden="true">description</span><span class="rpt-lbl">Cetak</span></button>
+      <button class="btn btn-sm btn-primary" id="rptPdf" data-act="rptPdf"><span class="mi" aria-hidden="true">picture_as_pdf</span><span class="rpt-lbl">Unduh PDF</span></button>
+    </div>
+  </div>
+  <div class="rpt-stage" id="rptStage"><div id="rptPages"></div></div>
+  <div class="rpt-prog" id="rptProg" hidden role="status" aria-live="polite"><div class="rpt-prog-box"><p id="rptProgTxt">Memuat…</p><div class="prog"><i id="rptProgBar" style="transform:scaleX(.03)"></i></div></div></div>
+</div>
+<div id="rptMeasure" class="rpt-measure" aria-hidden="true"></div>
+<div id="rptCap" class="rpt-cap" aria-hidden="true"></div>
+
+<!-- TAMPILAN PENGAMAT (read-only) -->
+<div id="viewerView" class="viewer" hidden></div>
+
+<!-- DIALOG FORM -->
+<dialog id="dlg" aria-labelledby="dlgTitle"><div class="dlg" id="dlgBox">
+  <div class="dlg-h"><h2 id="dlgTitle"></h2><button class="btn btn-icon" data-act="closeDlg" aria-label="Tutup"><span class="mi" aria-hidden="true">close</span></button></div>
+  <div class="dlg-b" id="dlgBody"></div>
+  <div class="dlg-f" id="dlgFoot"></div>
+</div></dialog>
+
+<!-- DIALOG PRATINJAU BUKTI (modal, bukan tab baru) -->
+<dialog id="pvDlg" aria-labelledby="pvTitle"><div class="dlg wide">
+  <div class="dlg-h"><h2 id="pvTitle">Pratinjau Bukti</h2><button class="btn btn-icon" data-act="closePv" aria-label="Tutup"><span class="mi" aria-hidden="true">close</span></button></div>
+  <div class="dlg-b"><div class="pv-body" id="pvBody"></div></div>
+  <div class="dlg-f"><button class="btn btn-primary" id="pvDl" data-act="pvDownload"><span class="mi" aria-hidden="true">download</span>Unduh</button><button class="btn btn-line" data-act="closePv">Tutup</button></div>
+</div></dialog>
+
+<!-- DIALOG KONFIRMASI -->
+<dialog id="cfDlg" aria-labelledby="cfTitle"><div class="dlg">
+  <div class="dlg-h"><h2 id="cfTitle">Konfirmasi</h2></div>
+  <div class="dlg-b"><p id="cfMsg"></p></div>
+  <div class="dlg-f"><button class="btn btn-line" id="cfNo">Batal</button><button class="btn btn-danger" id="cfYes">Ya</button></div>
+</div></dialog>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script src="js/laporan.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
